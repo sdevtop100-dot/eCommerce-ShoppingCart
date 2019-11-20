@@ -18,17 +18,31 @@
 	/* Checking the user credentials */
 		String userName = (String)session.getAttribute("username");
 		String password = (String)session.getAttribute("password");
+		String userType = (String)session.getAttribute("usertype");
 	
-		if(userName == null || password==null){
+		boolean isValidUser = true;
+		
+		if(userType == null || userName == null || password==null || !userType.equals("customer")){
 	
-			response.sendRedirect("loginFirst.jsp");
+			isValidUser = false;
 		}	
 		
 	%>
 
 
+<%
+	if(isValidUser) {
+%>
+<%@ include file="userHeader.html" %>
 
+<%
+	}
+	else{
+%>
 <%@ include file="header.html" %>
+<%
+	}
+%>
 
 <!-- Start of Product Items List -->
 <div class="products">
@@ -44,18 +58,29 @@
   	
   	for(ProductBean product : products){
   	
+  		String addToCartUrl = null;
+  		String buyNowUrl = null;
+  		
+  		if(isValidUser){
+  			addToCartUrl = "./AddtoCart?uid="+userName+"&pid="+product.getProdId()+"";
+  			buyNowUrl = "./BuyNow?uid="+userName+"&pid="+product.getProdId()+"";
+  		}
+  		else{
+  			addToCartUrl = "login.html";
+  			buyNowUrl = "login.html";
+  		}
   		
   %>
   
   <div class="col-sm-4">
     <div class="thumbnail">
-      <img src="./ShowImage?pid=<%=product.getProdId() %>" alt="Product" style="height:200px; max-width:200px">
+      <img src="./ShowImage?pid=<%=product.getProdId() %>" alt="Product" style="height:200px; max-width:200px; max-width:300px;">
       <p class="productname"><%=product.getProdName() %> ( <%=product.getProdId() %> ) </p>
       <p class="productinfo"><%=product.getProdInfo() %></p>
       <p class="price">Rs <%=product.getProdPrice() %> </p>
       <form method="post">
-      	<button type="submit" formaction="./AddtoCart?uid=?&pid=?">Add to Cart</button>&nbsp;&nbsp;&nbsp;
-      	<button type="submit" formaction="#">Buy Now</button>
+      	<button type="submit" formaction="<%= addToCartUrl%>">Add to Cart</button>&nbsp;&nbsp;&nbsp;
+      	<button type="submit" formaction="<%= buyNowUrl%>">Buy Now</button>
       </form>
     </div>
   </div>
