@@ -54,7 +54,7 @@ public class AddtoCart extends HttpServlet {
 		
 		rd.include(request, response);
 		
-		pw.print("<script>alert('"+status+"')</script>");
+		pw.print("<script>document.getElementById('message').innerHTML='"+status+"'</script>");
 		
 		
 	}
